@@ -8,6 +8,8 @@ jobs:
         film: [zhiyuma-s1]
     steps:
       - uses: actions/checkout@v4
+      - name: install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: render
         run: |
           git clone --depth 1 https://github.com/cth9191/cpp-motion-guide upstream
