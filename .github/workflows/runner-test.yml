@@ -1,0 +1,27 @@
+name: runner-test
+on:
+  workflow_dispatch:
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: System info
+        run: |
+          uname -a
+          nproc
+          free -h
+          df -h
+          grep -m1 'model name' /proc/cpuinfo || true
+          lscpu || true
+  macos:
+    runs-on: macos-latest
+    steps:
+      - name: System info
+        run: |
+          uname -a
+          sw_vers
+          sysctl -n machdep.cpu.brand_string
+          sysctl -n hw.ncpu
+          sysctl -n hw.memsize
+          df -h
+          vm_stat || true
