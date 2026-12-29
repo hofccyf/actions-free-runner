@@ -1,0 +1,22 @@
+name: previz
+on: workflow_dispatch
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        film: [zhiyuma-s1]
+    steps:
+      - uses: actions/checkout@v4
+      - name: render
+        run: |
+          git clone --depth 1 https://github.com/cth9191/cpp-motion-guide upstream
+          g++ -std=c++17 -O3 '-D__declspec(x)=' -c upstream/engine/cpu.cpp -o /tmp/cpu.o
+          g++ -std=c++17 -O3 '-D__declspec(x)=' -Iupstream/engine films/${{ matrix.film }}/film.cpp /tmp/cpu.o -o /tmp/film -pthread
+          frames=$(/tmp/film | tail -1 | cut -f1)
+          /tmp/film 0 $frames 0 0 | ffmpeg -y -v error -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 24 -i - -c:v libx264 -pix_fmt yuv420p ${{ matrix.film }}.mp4
+          ls -l ${{ matrix.film }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.film }}
+          path: ${{ matrix.film }}.mp4
